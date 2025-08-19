@@ -1,0 +1,84 @@
+﻿@page "/usuarios/edit/{id:int}"
+@using JugueteriaMilaApp.Models
+@inject JugueteriaMilaApp.Services.LoginState Auth
+@inject JugueteriaMilaApp.Services.UsuarioService Service
+@inject NavigationManager Nav
+
+<PageTitle>Editar Usuario</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+  <div class="alert alert-warning mt-3">Acceso restringido.</div>
+  <a class="btn btn-primary" href="/login">Ir a Login</a>
+}
+else if (model is null)
+{
+  <div class="alert alert-danger mt-3">Usuario no encontrado.</div>
+  <a class="btn btn-secondary" href="/usuarios">Volver</a>
+}
+else
+{
+<h3 class="mt-4"><i class="bi bi-pencil"></i> Editar Usuario</h3>
+
+<EditForm Model="@model" OnValidSubmit="Save">
+  <DataAnnotationsValidator />
+  <ValidationSummary />
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">Usuario (login)</label>
+        <InputText class="form-control" @bind-Value="model.UsuarioNombre" />
+        <ValidationMessage For="@(() => model.UsuarioNombre)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Contraseña</label>
+        <InputText class="form-control" type="password" @bind-Value="model.Password" />
+        <ValidationMessage For="@(() => model.Password)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Nombre completo</label>
+        <InputText class="form-control" @bind-Value="model.NombreCompleto" />
+        <ValidationMessage For="@(() => model.NombreCompleto)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Rol</label>
+        <InputSelect class="form-select" @bind-Value="model.Rol">
+          <option>General</option>
+          <option>Administrador</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => model.Rol)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Imagen (ruta)</label>
+        <InputText class="form-control" @bind-Value="model.Imagen" />
+        <ValidationMessage For="@(() => model.Imagen)" />
+      </div>
+
+      <button class="btn btn-primary"><i class="bi bi-check2-circle"></i> Guardar</button>
+      <a class="btn btn-secondary ms-2" href="/usuarios">Cancelar</a>
+    </div>
+  </div>
+</EditForm>
+}
+
+@code {
+  [Parameter] public int id { get; set; }
+  private Usuario? model;
+
+  protected override void OnInitialized()
+  {
+    model = Service.GetById(id);
+  }
+
+  private void Save()
+  {
+    if (model is null) return;
+    Service.Update(model);
+    Nav.NavigateTo("/usuarios", true);
+  }
+}

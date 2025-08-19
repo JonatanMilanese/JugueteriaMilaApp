@@ -1,0 +1,95 @@
+/* ====== RESET de reglas de plantilla que rompían la alineación ====== */
+.bi,
+.bi-house-door-fill-nav-menu,
+.bi-plus-square-fill-nav-menu,
+.bi-list-nested-nav-menu {
+    background: none !important;
+    width: auto !important;
+    height: auto !important;
+    position: static !important;
+    top: auto !important;
+    margin-right: 0 !important;
+}
+
+/* ====== Toggler (móvil) ====== */
+.navbar-toggler {
+    cursor: pointer;
+}
+
+/* ====== Alineación y contraste del navbar ====== */
+.navbar {
+    --bs-navbar-padding-y: .45rem;
+    min-height: 64px;
+}
+
+    /* Color del bg-primary ya lo cambiamos en site.css; aquí reforzamos contraste */
+    .navbar-dark .navbar-nav .nav-link,
+    .navbar .navbar-brand,
+    .navbar .navbar-text {
+        color: rgba(255,255,255,0.95) !important; /* texto claro */
+    }
+
+        .navbar-dark .navbar-nav .nav-link:hover,
+        .navbar-dark .navbar-nav .nav-link:focus,
+        .navbar .navbar-brand:hover {
+            color: #fff !important;
+        }
+
+        .navbar-dark .navbar-nav .nav-link.active,
+        .navbar-dark .navbar-nav .show > .nav-link {
+            color: #fff !important;
+            background-color: rgba(255,255,255,0.15);
+            border-radius: 8px;
+        }
+
+/* Ítems en una sola línea y centrados verticalmente */
+.navbar-nav {
+    align-items: center;
+    gap: .25rem;
+}
+
+.nav-item {
+    padding: 0 !important; /* saca rellenos que empujaban abajo */
+    margin: 0 !important;
+}
+
+.nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: .35rem;
+    line-height: 1 !important;
+    padding-top: .55rem !important;
+    padding-bottom: .55rem !important;
+    white-space: nowrap; /* evita wraps raros en desktop */
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+    /* Íconos alineados con texto (microajuste óptico) */
+    .nav-link .bi {
+        line-height: 1;
+        transform: translateY(1px);
+    }
+
+/* Marca y avatar con tamaño fijo */
+.navbar-logo {
+    height: 40px;
+    width: auto;
+}
+
+.avatar-28 {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+}
+
+/* En móviles, permitimos wraps dentro del menú colapsado */
+@media (max-width: 575.98px) {
+    .nav-link {
+        white-space: normal;
+    }
+
+    .navbar-logo {
+        height: 34px;
+    }
+}

@@ -1,0 +1,18 @@
+﻿@inherits LayoutComponentBase
+
+<div class="d-flex flex-column min-vh-100">
+    <!-- Navbar -->
+    <header>
+        <NavMenu />
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-fill">
+        <div class="container my-4">
+            @Body
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <Footer />
+</div>

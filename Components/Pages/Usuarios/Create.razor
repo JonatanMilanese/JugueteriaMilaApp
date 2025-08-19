@@ -1,0 +1,74 @@
+﻿@page "/usuarios/create"
+@using JugueteriaMilaApp.Models
+@inject JugueteriaMilaApp.Services.LoginState Auth
+@inject JugueteriaMilaApp.Services.UsuarioService Service
+@inject NavigationManager Nav
+
+<PageTitle>Nuevo Usuario</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+  <div class="alert alert-warning mt-3">Acceso restringido.</div>
+  <a class="btn btn-primary" href="/login">Ir a Login</a>
+  @* No renderiza el resto *@
+}
+else
+{
+<h3 class="mt-4"><i class="bi bi-person-plus"></i> Nuevo Usuario</h3>
+
+<EditForm Model="@model" OnValidSubmit="Save">
+  <DataAnnotationsValidator />
+  <ValidationSummary />
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">Usuario (login)</label>
+        <InputText class="form-control" @bind-Value="model.UsuarioNombre" />
+        <ValidationMessage For="@(() => model.UsuarioNombre)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Contraseña</label>
+        <InputText class="form-control" type="password" @bind-Value="model.Password" />
+        <ValidationMessage For="@(() => model.Password)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Nombre completo</label>
+        <InputText class="form-control" @bind-Value="model.NombreCompleto" />
+        <ValidationMessage For="@(() => model.NombreCompleto)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Rol</label>
+        <InputSelect class="form-select" @bind-Value="model.Rol">
+          <option>General</option>
+          <option>Administrador</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => model.Rol)" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Imagen (ruta)</label>
+        <InputText class="form-control" @bind-Value="model.Imagen" />
+        <div class="form-text">Ej: images/usuarios/user.png</div>
+        <ValidationMessage For="@(() => model.Imagen)" />
+      </div>
+
+      <button class="btn btn-success"><i class="bi bi-check2-circle"></i> Guardar</button>
+      <a class="btn btn-secondary ms-2" href="/usuarios">Cancelar</a>
+    </div>
+  </div>
+</EditForm>
+}
+
+@code {
+  private Usuario model = new();
+
+  private void Save()
+  {
+    Service.Create(model);
+    Nav.NavigateTo("/usuarios", true);
+  }
+}

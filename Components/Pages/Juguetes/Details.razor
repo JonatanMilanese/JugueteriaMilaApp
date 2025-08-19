@@ -1,0 +1,50 @@
+﻿@page "/juguetes/details/{id:int}"
+@inject JugueteriaMilaApp.Services.LoginState Auth
+@inject JugueteriaMilaApp.Services.JugueteService Service
+@using JugueteriaMilaApp.Models
+
+<PageTitle>Detalle Juguete</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+  <div class="alert alert-warning mt-3">Acceso restringido.</div>
+  <a class="btn btn-primary" href="/login">Ir a Login</a>
+  return;
+}
+
+@if (model is null)
+{
+  <div class="alert alert-danger mt-3">Juguete no encontrado.</div>
+  <a class="btn btn-secondary" href="/juguetes">Volver</a>
+}
+else
+{
+<div class="card mt-4 shadow-sm">
+  <div class="row g-0">
+    <div class="col-md-5 p-3 text-center">
+      <img src="@model.Imagen" class="img-fluid rounded" alt="@model.Nombre">
+    </div>
+    <div class="col-md-7">
+      <div class="card-body">
+        <h4 class="card-title">@model.Nombre</h4>
+        <p class="mb-1"><strong>Categoría:</strong> @model.Categoria</p>
+        <p class="mb-1"><strong>Precio:</strong> $ @model.Precio</p>
+        <p class="mb-1"><strong>Stock:</strong> @model.Stock</p>
+        <p class="mt-2">@model.Descripcion</p>
+        <a class="btn btn-outline-primary me-2" href="/juguetes/edit/@model.Id"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-secondary" href="/juguetes">Volver</a>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+@code {
+  [Parameter] public int id { get; set; }
+  private Juguete? model;
+
+  protected override void OnInitialized()
+  {
+    model = Service.GetById(id);
+  }
+}

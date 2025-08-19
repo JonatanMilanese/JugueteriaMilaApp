@@ -1,0 +1,122 @@
+﻿@page "/usuarios"
+@inject JugueteriaMilaApp.Services.LoginState Auth
+@inject JugueteriaMilaApp.Services.UsuarioService Service
+
+<PageTitle>Usuarios</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+  <div class="alert alert-warning mt-3">Acceso restringido. Inicia sesión.</div>
+  <a class="btn btn-primary" href="/login">Ir a Login</a>
+  @* No renderiza el resto *@
+}
+else
+{
+<div class="d-flex justify-content-between align-items-center mt-4">
+  <h3><i class="bi bi-people"></i> Usuarios</h3>
+  <a class="btn btn-success" href="/usuarios/create"><i class="bi bi-plus-circle"></i> Nuevo</a>
+</div>
+
+<div class="card mt-3 shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="width:52px;"></th>
+            <th>Usuario</th>
+            <th>Nombre</th>
+            <th>Rol</th>
+            <th style="width:220px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        @foreach (var u in data)
+        {
+          <tr>
+            <td>@u.Id</td>
+            <td><img src="@u.Imagen" width="36" class="rounded-circle" /></td>
+            <td>@u.UsuarioNombre</td>
+            <td>@u.NombreCompleto</td>
+            <td><span class="badge @GetRolBadge(u.Rol)">@u.Rol</span></td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" href="/usuarios/details/@u.Id"><i class="bi bi-eye"></i></a>
+              <a class="btn btn-sm btn-outline-warning me-1" href="/usuarios/edit/@u.Id"><i class="bi bi-pencil"></i></a>
+              @if (Auth.CurrentUser?.Rol == "Administrador")
+              {
+                <button class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmUserDelete"
+                        @onclick="() => AskDelete(u)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmación Borrado -->
+<div class="modal fade" id="confirmUserDelete" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar eliminación</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        ¿Seguro que deseas eliminar al usuario <strong>@deleteName</strong> (Id: @deleteId)?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick="ConfirmDelete">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+@code {
+  private IEnumerable<JugueteriaMilaApp.Models.Usuario> data = Enumerable.Empty<JugueteriaMilaApp.Models.Usuario>();
+  private int? deleteId;
+  private string? deleteName;
+
+  protected override void OnInitialized()
+  {
+    Refrescar();
+  }
+
+  private void Refrescar()
+  {
+    data = Service.GetAll();
+  }
+
+  private void AskDelete(JugueteriaMilaApp.Models.Usuario u)
+  {
+    deleteId = u.Id;
+    deleteName = u.NombreCompleto;
+  }
+
+  private void ConfirmDelete()
+  {
+    if (Auth.CurrentUser?.Rol != "Administrador") return;
+    if (deleteId.HasValue)
+    {
+      Service.Delete(deleteId.Value);
+      deleteId = null;
+      deleteName = null;
+      Refrescar();
+      StateHasChanged();
+    }
+  }
+
+  private string GetRolBadge(string rol) =>
+    rol == "Administrador" ? "bg-danger" : "bg-info text-dark";
+}

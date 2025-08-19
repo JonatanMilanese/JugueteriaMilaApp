@@ -1,0 +1,224 @@
+﻿/* ===============================
+   Paleta y tipografía general
+   =============================== */
+:root {
+    --happy-orange: #ff7a00; /* Naranja alegre */
+    --happy-orange-dark: #e56700; /* Naranja más oscuro (navbar/footer) */
+    --happy-cream: #fff3e0; /* Crema para cards */
+    --happy-cream-2: #fffbf2; /* Rayas suaves en tablas */
+    --text-dark: #2b2b2b;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    background: linear-gradient(180deg, #ffe0bf 0%, #fff7ed 100%);
+    color: var(--text-dark);
+    font-size: 1.025rem;
+}
+
+/* ===============================
+   Navbar (alineación + estilo)
+   =============================== */
+.navbar {
+    --bs-navbar-padding-y: .45rem; /* altura agradable */
+    min-height: 64px;
+}
+
+    /* Cambiamos el color del bg-primary a nuestro naranja oscuro */
+    .navbar.bg-primary, .navbar-dark.bg-primary {
+        background-color: var(--happy-orange-dark) !important;
+    }
+
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.navbar-logo {
+    height: 40px; /* ajustable: 36-44px */
+    width: auto;
+}
+
+.navbar .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    line-height: 1;
+    padding-top: .55rem;
+    padding-bottom: .55rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+    .navbar .nav-link .bi {
+        line-height: 1;
+        transform: translateY(1px); /* microajuste para que el ícono no “caiga” */
+    }
+
+.navbar .navbar-text {
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Avatar del usuario logueado */
+.avatar-28 {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+}
+
+/* Ajuste fino solo para el ícono de Home si lo notás 1px abajo */
+.navbar .nav-link .bi-house-heart-fill {
+    transform: translateY(1px);
+}
+
+/* ===============================
+   Footer a juego
+   =============================== */
+footer.bg-dark {
+    background-color: var(--happy-orange-dark) !important;
+}
+
+footer h5, footer h6, footer p, footer a {
+    color: #fff !important;
+}
+
+/* ===============================
+   Contenido y cards
+   =============================== */
+.container .card,
+.container-fluid .card {
+    background-color: var(--happy-cream);
+    border: none;
+    border-radius: 14px;
+}
+
+.card .card-title {
+    font-weight: 700;
+}
+
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.35rem rgba(0,0,0,.08) !important;
+}
+
+.shadow {
+    box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,.12) !important;
+}
+
+/* ===============================
+   Botones
+   =============================== */
+.btn, .form-control, .form-select {
+    border-radius: 10px;
+}
+
+.btn-primary {
+    background-color: var(--happy-orange);
+    border-color: var(--happy-orange-dark);
+}
+
+    .btn-primary:hover, .btn-primary:focus {
+        background-color: var(--happy-orange-dark);
+        border-color: var(--happy-orange-dark);
+    }
+
+/* ===============================
+   Badges y tablas
+   =============================== */
+.badge {
+    border-radius: 999px;
+    padding: .5em .75em;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: var(--happy-cream-2);
+}
+
+/* ===============================
+   Formularios y helpers
+   =============================== */
+.form-text {
+    color: #6c757d;
+}
+
+/* ===============================
+   Layout principal
+   =============================== */
+main.flex-fill > .container {
+    margin-top: 1.25rem; /* separa del nav */
+    margin-bottom: 1.5rem; /* separa del footer */
+}
+
+/* ===============================
+   Imágenes de cards/listas
+   =============================== */
+.card-img-top {
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+}
+
+img.rounded {
+    border-radius: 10px !important;
+}
+
+/* ===============================
+   Responsive
+   =============================== */
+@media (max-width: 575.98px) {
+    .navbar-logo {
+        height: 34px;
+    }
+
+    .navbar .nav-link {
+        font-size: 1rem;
+    }
+}
+/* ===============================
+   HERO / LANDING
+   =============================== */
+.hero-landing {
+    background: radial-gradient(1200px 500px at 50% -50%, rgba(255,255,255,0.85), rgba(255,255,255,0)), linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%);
+    backdrop-filter: saturate(120%);
+    border-bottom: 0 solid transparent;
+}
+
+.hero-logo {
+    height: 120px;
+    width: auto;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.15));
+}
+
+.hero-logo-small {
+    height: 80px;
+    width: auto;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,.15));
+}
+
+/* Variante para usuarios logueados (ligeramente más intensa) */
+.hero-logged {
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 65%);
+}
+
+/* Botón outline light más visible sobre hero */
+.btn-outline-light {
+    color: #fff !important;
+    border-color: rgba(255,255,255,.85) !important;
+}
+
+    .btn-outline-light:hover {
+        background: rgba(255,255,255,.2) !important;
+        border-color: #fff !important;
+    }
+
+/* Acento en los títulos de las cards */
+.card .bi {
+    opacity: .9;
+}

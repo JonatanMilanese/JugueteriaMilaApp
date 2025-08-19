@@ -1,0 +1,46 @@
+﻿@page "/usuarios/details/{id:int}"
+@inject NavigationManager Nav
+@inject JugueteriaMilaApp.Services.LoginState Auth
+@inject JugueteriaMilaApp.Services.UsuarioService Service
+@using JugueteriaMilaApp.Models
+
+<PageTitle>Detalle Usuario</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+  <div class="alert alert-warning mt-3">Acceso restringido.</div>
+  <a class="btn btn-primary" href="/login">Ir a Login</a>
+  return;
+}
+
+@if (model is null)
+{
+  <div class="alert alert-danger mt-3">Usuario no encontrado.</div>
+  <a class="btn btn-secondary" href="/usuarios">Volver</a>
+}
+else
+{
+<div class="card mt-4 shadow-sm" style="max-width:560px;">
+  <div class="row g-0">
+    <div class="col-md-4 p-3 text-center">
+      <img src="@model.Imagen" class="img-fluid rounded" alt="img-usr">
+    </div>
+    <div class="col-md-8">
+      <div class="card-body">
+        <h5 class="card-title">@model.NombreCompleto</h5>
+        <p class="card-text"><strong>Usuario:</strong> @model.UsuarioNombre</p>
+        <p class="card-text"><strong>Rol:</strong> @model.Rol</p>
+       <a class="btn btn-outline-primary me-2" href="/usuarios/edit/@model.Id"><i class="bi bi-pencil"></i> Editar</a>
+
+        <a class="btn btn-secondary" href="/usuarios">Volver</a>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+@code {
+  [Parameter] public int id { get; set; }
+  private Usuario? model;
+  protected override void OnInitialized() { model = Service.GetById(id); }
+}

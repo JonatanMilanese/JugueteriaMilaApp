@@ -1,0 +1,159 @@
+﻿@page "/juguetes"
+@inject JugueteriaMilaApp.Services.LoginState Auth
+@inject JugueteriaMilaApp.Services.JugueteService Service
+@using JugueteriaMilaApp.Models
+
+<PageTitle>Juguetes</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+  <div class="alert alert-warning mt-3">Acceso restringido. Inicia sesión.</div>
+  <a class="btn btn-primary" href="/login">Ir a Login</a>
+  @* No renderiza el resto *@
+}
+else
+{
+<div class="d-flex justify-content-between align-items-center mt-4">
+  <h3><i class="bi bi-gift"></i> Juguetes (ABM)</h3>
+  <a class="btn btn-success" href="/juguetes/create"><i class="bi bi-plus-circle"></i> Nuevo</a>
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-4 col-lg-3">
+    <input class="form-control"
+           placeholder="Buscar por nombre/descr/categoría..."
+           value="@filtro" @oninput="OnFiltroChanged" />
+  </div>
+  <div class="col-md-3 col-lg-2">
+    <select class="form-select" value="@categoria" @onchange="OnCategoriaChanged">
+      @foreach (var c in categorias)
+      {
+        <option value="@c">@c</option>
+      }
+    </select>
+  </div>
+</div>
+
+<div class="card mt-3 shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="width:64px;"></th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th style="width:220px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        @foreach (var j in data)
+        {
+          <tr>
+            <td>@j.Id</td>
+            <td><img src="@j.Imagen" width="48" class="rounded" /></td>
+            <td>@j.Nombre</td>
+            <td><span class="badge bg-secondary">@j.Categoria</span></td>
+            <td>$ @j.Precio</td>
+            <td>@j.Stock</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary me-1" href="/juguetes/details/@j.Id">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a class="btn btn-sm btn-outline-warning me-1" href="/juguetes/edit/@j.Id">
+                <i class="bi bi-pencil"></i>
+              </a>
+              @if (Auth.CurrentUser?.Rol == "Administrador")
+              {
+                <button class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmToyDelete"
+                        @onclick="() => AskDeleteToy(j)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmación Borrado -->
+<div class="modal fade" id="confirmToyDelete" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar eliminación</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        ¿Seguro que deseas eliminar el juguete <strong>@toyDeleteName</strong> (Id: @toyDeleteId)?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick="ConfirmDeleteToy">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+@code {
+  private string filtro = string.Empty;
+  private string categoria = "Todas";
+  private IEnumerable<string> categorias = Enumerable.Empty<string>();
+  private IEnumerable<Juguete> data = Enumerable.Empty<Juguete>();
+
+  private int? toyDeleteId;
+  private string? toyDeleteName;
+
+  protected override void OnInitialized()
+  {
+    categorias = Service.GetCategorias();
+    Refrescar();
+  }
+
+  private void Refrescar()
+  {
+    data = Service.GetAll(filtro, categoria);
+  }
+
+  private void OnFiltroChanged(ChangeEventArgs e)
+  {
+    filtro = e.Value?.ToString() ?? string.Empty;
+    Refrescar();
+  }
+
+  private void OnCategoriaChanged(ChangeEventArgs e)
+  {
+    categoria = e.Value?.ToString() ?? "Todas";
+    Refrescar();
+  }
+
+  private void AskDeleteToy(Juguete j)
+  {
+    toyDeleteId = j.Id;
+    toyDeleteName = j.Nombre;
+  }
+
+  private void ConfirmDeleteToy()
+  {
+    if (Auth.CurrentUser?.Rol != "Administrador") return;
+    if (toyDeleteId.HasValue)
+    {
+      Service.Delete(toyDeleteId.Value);
+      toyDeleteId = null;
+      toyDeleteName = null;
+      Refrescar();
+      StateHasChanged();
+    }
+  }
+}
